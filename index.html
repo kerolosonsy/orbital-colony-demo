@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Try First Signal, Orbital Colony’s first Go lesson, in English or Egyptian Arabic.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fwq1eO+Pz/byF6aJQ08ChxvCaa6KAu+qCgwrBc/mgs4=' 'sha256-KYwaFcTTI/sHrwL0Nd3XJ93fXQeMgKDaIrWrTlFuDkI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>First Signal · Orbital Colony</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f4edf9;
+  background: #15121d;
+  --panel: #201b2b;
+  --panel-deep: #15111e;
+  --border: #493b57;
+  --muted: #c6b9d4;
+  --accent: #ffad8c;
+  --signal: #f4cd77;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(1120px, 100%); margin: auto; padding: 22px clamp(16px, 4vw, 42px) 32px; }
+.masthead { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block-end: 18px; border-block-end: 1px solid var(--border); }
+.brand { display: inline-flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; font-weight: 750; }
+.orbit { inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--accent); position: relative; }
+.orbit::after { content: ""; position: absolute; inset: 6px -4px; border: 1px solid var(--signal); border-radius: 50%; transform: rotate(-30deg); }
+.intro { padding-block: 28px 24px; }
+h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 4rem); line-height: 1.05; letter-spacing: -.03em; }
+h2 { margin: 0 0 10px; font-size: 1.15rem; }
+p { margin: 0; line-height: 1.55; }
+.intro p { margin-block-start: 10px; color: var(--muted); font-size: 1.1rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.map-panel, .editor-panel { padding: clamp(13px, 2.7vw, 24px); min-inline-size: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+.map { --columns: 6; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 4px; padding: 8px; margin-block-start: 16px; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 8px; }
+.cell { aspect-ratio: 1; position: relative; display: grid; place-items: center; background: radial-gradient(ellipse at 26% 22%, #493756, transparent 72%), #34273e; border: 1px solid #594767; border-radius: 4px; }
+.cell.target { outline: 1px solid var(--signal); outline-offset: -2px; }
+.drone, .beacon { display: inline-block; flex: 0 0 auto; width: 16px; height: 16px; }
+.drone { background: var(--accent); border: 2px solid #ffe1d6; border-radius: 5px; box-shadow: 0 0 10px #ffad8c88; }
+.beacon { background: var(--signal); border: 3px double #18101b; transform: rotate(45deg); }
+.cell .drone { position: absolute; width: 42%; height: 42%; z-index: 1; }
+.cell .beacon { width: 32%; height: 32%; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); margin-block: 14px 12px; }
+.legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.status { min-block-size: 3.2em; padding: 9px 11px; background: var(--panel-deep); border-inline-start: 3px solid var(--signal); border-radius: 4px; }
+#instructions, footer { color: var(--muted); }
+pre { min-height: 10rem; margin: 12px 0; padding: 12px; overflow: auto; background: var(--panel-deep); color: #f0c9a4; border-radius: 7px; font: 0.87rem/1.55 ui-monospace, monospace; }
+.controls, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.actions { margin-block-start: 12px; }
+button { border: 1px solid #6e587e; border-radius: 6px; color: inherit; background: #30263c; min-height: 44px; padding: 7px 12px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+button:hover { background: #453650; }
+button:disabled { opacity: .48; cursor: default; }
+button b { color: var(--accent); }
+.primary { color: #21151c; background: var(--accent); border-color: var(--accent); font-weight: 750; }
+.primary:hover { background: #ffd1be; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+footer { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; margin-block-start: 20px; font-size: .92rem; }
+footer a { color: var(--accent); text-underline-offset: 3px; }
+@media (max-width: 740px) { .layout { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <a href="https://github.com/kerolosonsy/orbital-colony-demo" class="brand"><span class="orbit" aria-hidden="true"></span>Orbital Colony</a>
+      <button id="language" class="secondary" type="button" lang="ar">العربية</button>
+    </header>
+    <section class="intro" aria-labelledby="mission-title">
+      <h1 id="mission-title">First Signal</h1>
+      <p id="goal">Guide the drone to the beacon.</p>
+    </section>
+    <div class="layout">
+      <section class="map-panel" aria-labelledby="map-label">
+        <h2 id="map-label">Drone map</h2>
+        <div id="map" class="map" aria-hidden="true" dir="ltr"></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="drone"></i><span id="drone-label">Drone</span></span>
+          <span><i class="beacon"></i><span id="beacon-label">Beacon</span></span>
+        </div>
+        <p id="status" class="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <section class="editor-panel" aria-labelledby="editor-label">
+        <h2 id="editor-label">Your Go commands</h2>
+        <p id="instructions">Add direction commands, then run them in order.</p>
+        <pre dir="ltr" aria-labelledby="editor-label"><code id="source"></code></pre>
+        <div class="controls" role="group" aria-labelledby="editor-label">
+          <button type="button" data-move="North"><b aria-hidden="true">↑</b> North</button>
+          <button type="button" data-move="East"><b aria-hidden="true">→</b> East</button>
+          <button type="button" data-move="South"><b aria-hidden="true">↓</b> South</button>
+          <button type="button" data-move="West"><b aria-hidden="true">←</b> West</button>
+        </div>
+        <div class="actions">
+          <button id="run" class="primary" type="button">Run commands</button>
+          <button id="undo" type="button">Undo</button>
+          <button id="reset" type="button">Reset</button>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <p id="scope">This browser lesson simulates direction commands. Open the game locally to write and run Go.</p>
+      <a id="full-game" href="https://github.com/kerolosonsy/Golang-100-projects">Continue with 100 Go Projects</a>
+    </footer>
+    <noscript>Enable JavaScript to try the lesson. فعّل JavaScript عشان تجرّب الدرس.</noscript>
+  </main>
+<script>
+const mission = {"Width":6,"Height":3,"Optimal":3,"Start":{"X":0,"Y":0},"Beacon":{"X":3,"Y":0},"English":{"Title":"First Signal","Goal":"Guide the drone to the beacon 📡"},"Arabic":{"Title":"إشارة أولى","Goal":"وصّل الدرون للمنارة 📡"}};
+
+</script>
+<script>
+"use strict";
+
+const directions = Object.freeze({ North: [0, 1], East: [1, 0], South: [0, -1], West: [-1, 0] });
+const maxCommands = 12;
+
+function runRoute(mission, commands) {
+  let { X, Y } = mission.Start;
+  let blocked = 0;
+  for (const direction of commands) {
+    if (!Object.hasOwn(directions, direction)) throw new Error("Unknown direction");
+    const [dx, dy] = directions[direction];
+    const x = X + dx;
+    const y = Y + dy;
+    if (x < 0 || y < 0 || x >= mission.Width || y >= mission.Height) {
+      blocked++;
+      continue;
+    }
+    X = x;
+    Y = y;
+  }
+  const success = X === mission.Beacon.X && Y === mission.Beacon.Y;
+  return { X, Y, blocked, success, optimal: success && commands.length <= mission.Optimal };
+}
+
+function goSource(commands) {
+  const calls = commands.map((direction) => "    colony.Move(colony." + direction + ")");
+  return ["package main", "", 'import "orbital/colony"', "", "func main() {", ...calls, "}"].join("\n");
+}
+
+function mountDemo(mission, document) {
+  const select = (id) => document.getElementById(id);
+  const moveButtons = [...document.querySelectorAll("[data-move]")];
+  const map = select("map");
+  let arabic = false;
+  const commands = ["East"];
+  let result;
+  const t = (en, ar) => arabic ? ar : en;
+
+  map.style.setProperty("--columns", String(mission.Width));
+  const cells = [];
+  for (let y = mission.Height - 1; y >= 0; y--) {
+    for (let x = 0; x < mission.Width; x++) {
+      const cell = document.createElement("span");
+      cell.className = "cell";
+      map.append(cell);
+      cells.push({ cell, x, y });
+    }
+  }
+
+  function render() {
+    const locale = arabic ? mission.Arabic : mission.English;
+    document.documentElement.lang = arabic ? "ar" : "en";
+    document.documentElement.dir = arabic ? "rtl" : "ltr";
+    document.title = locale.Title + " · Orbital Colony";
+    const language = select("language");
+    language.lang = arabic ? "en" : "ar";
+    language.textContent = t("العربية", "English");
+    const labels = {
+      "mission-title": locale.Title,
+      goal: locale.Goal,
+      "map-label": t("Drone map", "خريطة الدرون"),
+      "drone-label": t("Drone", "الدرون"),
+      "beacon-label": t("Beacon", "المنارة"),
+      "editor-label": t("Your Go commands", "أوامر Go بتاعتك"),
+      instructions: t("Add direction commands, then run them in order.", "ضيف أوامر الحركة وبعدين شغّلها بالترتيب."),
+      run: t("Run commands", "شغّل الأوامر"),
+      undo: t("Undo", "تراجع"),
+      reset: t("Reset", "ابدأ من الأول"),
+      scope: t("This browser lesson simulates direction commands. Open the game locally to write and run Go.", "الدرس ده بيحاكي أوامر الحركة في المتصفح. شغّل اللعبة على جهازك عشان تكتب وتشغّل كود Go."),
+      "full-game": t("Continue with 100 Go Projects", "كمّل مع تحدي 100 مشروع Go"),
+    };
+    for (const [id, label] of Object.entries(labels)) select(id).textContent = label;
+
+    select("source").textContent = goSource(commands);
+    select("run").disabled = commands.length === 0;
+    select("undo").disabled = commands.length === 0;
+    for (const button of moveButtons) {
+      button.disabled = commands.length >= maxCommands;
+      button.setAttribute("aria-label", t(button.dataset.move, ({
+        North: "شمال", East: "شرق", South: "جنوب", West: "غرب",
+      })[button.dataset.move]));
+    }
+    const { X, Y } = result || mission.Start;
+    const target = mission.Beacon;
+    for (const { cell, x, y } of cells) {
+      const isTarget = x === target.X && y === target.Y;
+      const hasDrone = x === X && y === Y;
+      cell.classList.toggle("target", isTarget);
+      cell.replaceChildren();
+      for (const [show, kind] of [[isTarget, "beacon"], [hasDrone, "drone"]]) {
+        if (show) {
+          const icon = document.createElement("i");
+          icon.className = kind;
+          cell.append(icon);
+        }
+      }
+    }
+
+    let feedback = t("Add a move to continue the starter.", "ضيف حركة عشان تكمّل الكود.");
+    if (commands.length >= maxCommands) feedback = t("Command list full. Run it or undo a move.", "الأوامر كتير. شغّلها أو ارجع حركة.");
+    if (result?.success) {
+      feedback = result.optimal
+        ? t("Signal received in the fewest steps!", "وصلت للمنارة بأقل عدد خطوات!")
+        : t("Signal received. Can you reach it with fewer steps?", "وصلت للمنارة. تقدر توصل بخطوات أقل؟");
+    } else if (result) {
+      feedback = result.blocked
+        ? t("The map edge blocked a move. Try again.", "حدود الخريطة وقفت حركة. جرّب تاني.")
+        : t("The drone stopped before reaching the beacon.", "الدرون وقف قبل ما يوصل للمنارة.");
+    }
+    select("status").textContent = feedback + " " + t(
+      "Drone (" + X + ", " + Y + "). Beacon (" + target.X + ", " + target.Y + ").",
+      "الدرون (" + X + "، " + Y + "). المنارة (" + target.X + "، " + target.Y + ").",
+    );
+  }
+
+  for (const button of moveButtons) button.addEventListener("click", () => {
+    if (commands.length === maxCommands) return;
+    commands.push(button.dataset.move);
+    result = undefined;
+    render();
+  });
+  select("undo").addEventListener("click", () => {
+    commands.pop();
+    result = undefined;
+    render();
+  });
+  select("reset").addEventListener("click", () => {
+    commands.splice(0, commands.length, "East");
+    result = undefined;
+    render();
+  });
+  select("run").addEventListener("click", () => {
+    result = runRoute(mission, commands);
+    render();
+  });
+  select("language").addEventListener("click", () => {
+    arabic = !arabic;
+    render();
+  });
+  render();
+}
+
+if (typeof module === "object" && module.exports) module.exports = { runRoute, goSource };
+else mountDemo(mission, document);
+
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Kerolos Onsy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
